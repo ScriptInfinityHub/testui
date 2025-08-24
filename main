@@ -1,0 +1,135 @@
+-- Vynixius UI Library (Lua)
+-- สามารถโหลดด้วย loadstring
+
+local Library = {}
+
+-- Services
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "VynixiusUILibrary"
+ScreenGui.Parent = playerGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+
+-- Main Frame
+local main = Instance.new("Frame")
+main.Name = "Main"
+main.Parent = ScreenGui
+main.Size = UDim2.new(0.3,0,0.35,0)
+main.Position = UDim2.new(0.35,0,0.32,0)
+main.BackgroundColor3 = Color3.fromRGB(40,40,40)
+
+-- Tab containers
+local Tabs = {}
+local TabFrames = {}
+
+-- ฟังก์ชันสร้าง Tab
+function Library:CreateTab(name)
+    local tabFrame = Instance.new("Frame")
+    tabFrame.Name = name
+    tabFrame.Parent = main
+    tabFrame.Size = UDim2.new(1,0,1,0)
+    tabFrame.BackgroundTransparency = 1
+
+    local scroll = Instance.new("ScrollingFrame")
+    scroll.Parent = tabFrame
+    scroll.Size = UDim2.new(1,0,1,0)
+    scroll.CanvasSize = UDim2.new(0,0,0,0)
+    scroll.ScrollBarThickness = 6
+    scroll.BackgroundTransparency = 1
+    scroll.Active = true
+
+    local layout = Instance.new("UIListLayout")
+    layout.Parent = scroll
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Padding = UDim.new(0,7)
+
+    -- Auto resize CanvasSize
+    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        scroll.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y + 10)
+    end)
+
+    Tabs[name] = scroll
+    TabFrames[name] = tabFrame
+    return tabFrame
+end
+
+-- ฟังก์ชันสร้าง Button
+function Library:AddButton(tabName, text, callback)
+    local parent = Tabs[tabName]
+    if not parent then return warn("Tab not found!") end
+
+    local Button = Instance.new("Frame")
+    Button.Size = UDim2.new(0.97,0,0.04,0)
+    Button.BackgroundTransparency = 1
+    Button.Parent = parent
+
+    local TextButton = Instance.new("TextButton")
+    TextButton.Size = UDim2.new(1,0,1,0)
+    TextButton.BackgroundColor3 = Color3.fromRGB(36,36,36)
+    TextButton.Text = ""
+    TextButton.Parent = Button
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1,0,1,0)
+    Label.BackgroundTransparency = 1
+    Label.Text = text
+    Label.TextColor3 = Color3.fromRGB(255,255,255)
+    Label.TextScaled = true
+    Label.TextWrapped = true
+    Label.Parent = TextButton
+
+    if callback then
+        TextButton.MouseButton1Click:Connect(callback)
+    end
+
+    return Button
+end
+
+-- ฟังก์ชันสร้าง Toggle
+function Library:AddToggle(tabName, text, callback)
+    local parent = Tabs[tabName]
+    if not parent then return warn("Tab not found!") end
+
+    local Toggle = Instance.new("Frame")
+    Toggle.Size = UDim2.new(0.97,0,0.05,0)
+    Toggle.BackgroundTransparency = 1
+    Toggle.Parent = parent
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(0.9,0,1,0)
+    Label.Position = UDim2.new(0,0,0,0)
+    Label.Text = text
+    Label.TextColor3 = Color3.fromRGB(255,255,255)
+    Label.BackgroundTransparency = 1
+    Label.TextScaled = true
+    Label.TextWrapped = true
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Toggle
+
+    local ToggleButton = Instance.new("TextButton")
+    ToggleButton.Size = UDim2.new(0.05,0,0.9,0)
+    ToggleButton.Position = UDim2.new(0.94,0,0,0)
+    ToggleButton.BackgroundColor3 = Color3.fromRGB(36,36,36)
+    ToggleButton.Text = ""
+    ToggleButton.Parent = Toggle
+
+    local state = false
+    ToggleButton.MouseButton1Click:Connect(function()
+        state = not state
+        ToggleButton.BackgroundColor3 = state and Color3.fromRGB(12,206,206) or Color3.fromRGB(36,36,36)
+        if callback then
+            callback(state)
+        end
+    end)
+
+    return Toggle
+end
+
+return Library
